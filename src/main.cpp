@@ -1,32 +1,32 @@
 #include <Arduino.h>
-#include "MPU.h"
-#include "ServoHandler.h"
+#include "RotationRead.h"
+#include "RotationWrite.h"
 
-MpuSensor sensor;
-ServoHandler servos;
+SensorMPU imu;
+UnitControl motors;
 
-const int PIN_ROLL = 11;
-const int PIN_PITCH = 9;
-const int PIN_YAW = 8;
+#define P_R 12
+#define P_P 7
+#define P_Y 2
 
 void setup() {
-    Serial.begin(9600);
-    servos.init(PIN_ROLL, PIN_PITCH, PIN_YAW);
-    sensor.init();
+  Serial.begin(9600);
+  motors.attach(P_R, P_P, P_Y);
+  imu.begin();
 }
 
 void loop() {
-    sensor.update();
-    
-    float r = sensor.getRoll();
-    float p = sensor.getPitch();
-    float y = sensor.getYaw();
+  imu.tick();
+  
+  float r = imu.getX();
+  float p = imu.getY();
+  float y = imu.getZ();
 
-    servos.write(r, p, y);
+  motors.move(r, p, y);
 
-    Serial.print(r);
-    Serial.print(" / ");
-    Serial.print(p);
-    Serial.print(" / ");
-    Serial.println(y);
+  Serial.print(r);
+  Serial.print(" | ");
+  Serial.print(p);
+  Serial.print(" | ");
+  Serial.println(y);
 }
